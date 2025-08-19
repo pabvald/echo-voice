@@ -36,9 +36,9 @@ class KeyboardListener:
                     self.space_pressed = True
                     self.is_recording = not self.is_recording
                     if self.is_recording:
-                        self.on_stop_recording()
-                    else:
                         self.on_start_recording()
+                    else:
+                        self.on_stop_recording()
 
             # ESC key stops the listener
             elif key == keyboard.Key.esc:
