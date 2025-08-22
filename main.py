@@ -10,11 +10,11 @@ import threading
 from recorder import AudioRecorder
 from speech_to_text import SpeechToText
 from keyboard_listener import KeyboardListener
+from text_to_speech import TextToSpeech
 
-
-def main():
+def main(talk: bool = False):
     print("\n" + "="*60)
-    print("🎤 Voice Transcriber - Press and Hold Space to Record")
+    print("🎤 Echo Voice - Press and Hold Space to Record")
     print("="*60)
     print("\nInstructions:")
     print("  • Press SPACE to record audio")
@@ -24,7 +24,9 @@ def main():
     
     # Initialize components
     recorder = AudioRecorder()
-    transcriber = SpeechToText(model_name="base")
+    speech_to_text = SpeechToText(model_name="base")
+    if talk:
+        text_to_speech = TextToSpeech()
     
     # Thread-safe flag for audio processing
     processing_lock = threading.Lock()
@@ -51,12 +53,13 @@ def main():
         audio_data = recorder.stop_recording()
         
         if audio_data:
-            text = transcriber.transcribe(audio_data)
+            text = speech_to_text.transcribe(audio_data)
             if text:
-                print("\n" + "─"*60)
-                print("📝 Transcription:")
-                print(f"   \"{text}\"")
-                print("─"*60)
+                print("\n" + "-" * (text.__len__() + 15))
+                print(f"\n📝 Transcription: '{text}'\n")
+                print("-" * (text.__len__() + 15) + "\n")
+                if talk:
+                    text_to_speech.speak(text) 
             else:
                 print("❌ No speech detected or transcription failed.")
         else:
@@ -84,6 +87,9 @@ def main():
         print("\nCleaning up...")
         listener.stop()
         recorder.cleanup()
+        if talk:
+            text_to_speech.stop()
+            text_to_speech.cleanup()
         print("Goodbye! 👋\n")
         sys.exit(0)
 
